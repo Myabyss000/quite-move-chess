@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quite Move - Professional Chess Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♔</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Quite Move</h1>
+            <p class="subtitle">Professional chess platform with advanced AI powered by Stockfish</p>
+            <div class="game-info">
+                <div class="turn-indicator">
+                    <span id="turn">White to move</span>
+                </div>
+                <div class="status">
+                    <span id="status">Ready to play</span>
+                </div>
+            </div>
+        </header>
+        
+        <main>
+            <div class="game-area">
+                <div class="left-panel">
+                    <div class="controls">
+                        <h3>Game Controls</h3>
+                        <button id="new-game" class="btn btn-primary">New Game</button>
+                        <button id="ai-move" class="btn btn-secondary">AI Move</button>
+                        <button id="undo-move" class="btn btn-secondary" disabled>Undo Move</button>
+                        <button id="sound-toggle" class="btn btn-secondary">Sound: ON</button>
+                        
+                        <div class="game-actions" style="margin-top: 15px;">
+                            <button id="offer-draw" class="btn btn-warning">Offer Draw</button>
+                            <button id="resign" class="btn btn-danger">Resign</button>
+                        </div>
+                        
+                        <div class="move-navigation" style="margin-top: 15px;">
+                            <h4>Move Navigation</h4>
+                            <div class="nav-buttons">
+                                <button id="first-move" class="btn btn-nav">⏮</button>
+                                <button id="prev-move" class="btn btn-nav">⏪</button>
+                                <button id="next-move" class="btn btn-nav">⏩</button>
+                                <button id="last-move" class="btn btn-nav">⏭</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-mode">
+                        <h3>Game Mode</h3>
+                        <label>
+                            <input type="radio" name="mode" value="pvp" checked> 
+                            <span>Player vs Player</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="mode" value="pvc"> 
+                            <span>Player vs Computer</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="mode" value="cvc"> 
+                            <span>Computer vs Computer</span>
+                        </label>
+                    </div>
+                    
+                    <div class="player-color" id="player-color-section" style="display: none;">
+                        <h3>Your Color</h3>
+                        <label>
+                            <input type="radio" name="player-color" value="white" checked> 
+                            <span>Play as White</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="player-color" value="black"> 
+                            <span>Play as Black</span>
+                        </label>
+                    </div>
+                    
+                    <div class="difficulty">
+                        <h3>AI Strength</h3>
+                        <select id="difficulty">
+                            <option value="1">Beginner (1s)</option>
+                            <option value="2" selected>Intermediate (2s)</option>
+                            <option value="5">Advanced (5s)</option>
+                            <option value="10">Master (10s)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="captured-pieces">
+                        <h3>Captured Pieces</h3>
+                        <div class="captured-white" id="captured-white"></div>
+                        <div class="captured-black" id="captured-black"></div>
+                    </div>
+                </div>
+                
+                <div class="chess-container">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <h3 style="margin: 0; color: #ffffff;">Chess Board</h3>
+                        <button id="flip-board" class="flip-button" title="Flip Board">⟲</button>
+                    </div>
+                    <div id="chessboard" class="chessboard"></div>
+                </div>
+                
+                <div class="right-panel">
+                    <div class="move-history">
+                        <h3>Move History</h3>
+                        <div id="moves-list" class="moves-list"></div>
+                    </div>
+                    
+                    <div class="position-info">
+                        <h3>Position (FEN)</h3>
+                        <input type="text" id="fen-input" readonly>
+                        <button id="copy-fen" class="btn btn-small">Copy FEN</button>
+                    </div>
+                    
+                    <div class="game-stats" style="margin-top: 20px;">
+                        <h3>Game Statistics</h3>
+                        <div style="color: #b1a896; font-size: 0.9rem; line-height: 1.5;">
+                            <div>Move: <span id="move-count">0</span></div>
+                            <div>Engine: <span id="engine-status">Stockfish</span></div>
+                            <div>Status: <span id="game-status">Ready</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-notes" style="margin-top: 20px;">
+                        <h3>Game Notes</h3>
+                        <textarea id="notes" placeholder="Add your notes about the game, strategies, observations..." 
+                                  style="width: 100%; height: 120px; padding: 10px; 
+                                         background: rgba(255, 255, 255, 0.1); 
+                                         border: 1px solid #403d39; border-radius: 4px; 
+                                         color: #ffffff; font-family: inherit; 
+                                         font-size: 0.9rem; resize: vertical;"></textarea>
+                        <div style="margin-top: 8px;">
+                            <button id="save-notes" class="btn btn-small">Save Notes</button>
+                            <button id="clear-notes" class="btn btn-small">Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div id="promotion-modal" class="modal">
+        <div class="modal-content">
+            <h3>👑 Choose Promotion Piece</h3>
+            <p style="margin: 15px 0; opacity: 0.8;">Select the piece to promote your pawn:</p>
+            <div class="promotion-pieces">
+                <div class="piece" data-piece="q" title="Queen">♕</div>
+                <div class="piece" data-piece="r" title="Rook">♖</div>
+                <div class="piece" data-piece="b" title="Bishop">♗</div>
+                <div class="piece" data-piece="n" title="Knight">♘</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading overlay for AI thinking -->
+    <div id="ai-thinking-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <!-- Game Result Popup -->
+    <div id="game-result-popup" class="game-result-modal" style="display: none;">
+        <div class="result-overlay"></div>
+        <div class="result-content">
+            <div class="result-icon" id="result-icon">🏆</div>
+            <h2 class="result-title" id="result-title">Game Over!</h2>
+            <p class="result-description" id="result-description">The game has ended.</p>
+            <div class="result-stats" id="result-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Moves:</span>
+                    <span class="stat-value" id="total-moves">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Game Duration:</span>
+                    <span class="stat-value" id="game-duration">--:--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Result:</span>
+                    <span class="stat-value" id="game-result-final">Draw</span>
+                </div>
+            </div>
+            <div class="result-actions">
+                <button id="new-game-popup" class="btn btn-primary popup-btn">New Game</button>
+                <button id="close-result-popup" class="btn btn-secondary popup-btn">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='sounds.js') }}"></script>
+    <script src="{{ url_for('static', filename='chess.js') }}"></script>
+</body>
+</html>
